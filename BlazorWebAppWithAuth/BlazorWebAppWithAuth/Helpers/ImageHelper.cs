@@ -4,7 +4,7 @@ namespace BlazorWebAppWithAuth.Helpers
 {
     public static class ImageHelper
     {
-        private static readonly string DefaultProfileImageUrl = "/images/undraw_person.svg";
+        public static readonly string DefaultProfileImageUrl = "/img/undraw_person.svg";
 
         public static async Task<ImageUpload> GetImageUploadAsync(IFormFile file)
         {
