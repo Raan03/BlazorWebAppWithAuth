@@ -1,5 +1,6 @@
 ﻿@page "/auth"
 
+@using BlazorWebAppWithAuth.Client.Helpers
 @using Microsoft.AspNetCore.Authorization
 
 @attribute [Authorize]
@@ -10,5 +11,11 @@
 <h1>You are authenticated</h1>
 
 <AuthorizeView>
-    Hello @context.User.Identity?.Name!
+    @{
+        var user = context.GetUserInfo()!;
+    }
+
+    Hello @user.UserId <br />
+    FirstName: @user.FirstName <br />
+    LastName: @user.LastName
 </AuthorizeView>
