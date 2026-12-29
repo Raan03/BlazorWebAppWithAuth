@@ -1,12 +1,15 @@
 ﻿@page "/Account/Manage"
 
 @using System.ComponentModel.DataAnnotations
-@using Microsoft.AspNetCore.Identity
 @using BlazorWebAppWithAuth.Data
+@using BlazorWebAppWithAuth.Models
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
 
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
 @inject IdentityRedirectManager RedirectManager
+@inject ApplicationDbContext dbContext;
 
 <PageTitle>Profile</PageTitle>
 <div class="container-xxl my-3">
@@ -15,7 +18,7 @@
 
     <div class="row">
         <div class="col-xl-6">
-            <EditForm Model="Input" FormName="profile" OnValidSubmit="OnValidSubmitAsync" method="post">
+            <EditForm Model="Input" FormName="profile" OnValidSubmit="OnValidSubmitAsync" method="post" enctype="multipart/form-data">
                 <DataAnnotationsValidator />
                 <ValidationSummary class="text-danger" role="alert" />
                 <div class="form-floating mb-3">
@@ -37,6 +40,11 @@
                     <label for="Input.PhoneNumber" class="form-label">Phone number</label>
                     <ValidationMessage For="() => Input.PhoneNumber" class="text-danger" />
                 </div>
+                <img src="@pPictureUrl" class="img-fluid p-3 rounded" id="profilePicPreview" />
+                <div class="mb-3">
+                    <label for="Input.ProfilePicture" class="form-label">Profile Picture</label>
+                    <input type="file" class="form-control" name="Input.ProfilePicture" accept=".jpg, .jpeg, .png, .svg, .gif" onchange="document.getElementById('profilePicPreview').src = window.URL.createObjectURL(this.files[0])" />
+                </div>
                 <button type="submit" class="w-100 btn btn-lg btn-primary">Save</button>
             </EditForm>
         </div>
@@ -48,6 +56,7 @@
     private string? phoneNumber;
     private string? firstName;
     private string? lastName;
+    private string? pPictureUrl;
 
 
     [CascadingParameter]
@@ -71,6 +80,7 @@
         phoneNumber = await UserManager.GetPhoneNumberAsync(user);
         firstName = user.FirstName;
         lastName = user.LastName;
+        pPictureUrl = user.ProfilePictureId.HasValue ? $"/uploads/{user.ProfilePictureId.Value}" : ImageHelper.DefaultProfileImageUrl;
 
         Input.PhoneNumber ??= phoneNumber;
         Input.LastName ??= lastName;
@@ -83,6 +93,31 @@
         {
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
+        }
+
+        if (Input.ProfilePicture is not null)
+        {
+            try
+            {
+                // save
+                ImageUpload newPic = await ImageHelper.GetImageUploadAsync(Input.ProfilePicture);
+                await dbContext.AddAsync(newPic);
+
+                // delete old one
+                ImageUpload? oldPic = await dbContext.Images.FirstOrDefaultAsync(d => d.Id == user.ProfilePictureId);
+
+                if (oldPic is not null)
+                {
+                    dbContext.Remove(oldPic);
+                }
+
+                user.ProfilePictureId = newPic.Id;
+                await dbContext.SaveChangesAsync();
+            }catch(Exception)
+            {
+                RedirectManager.RedirectToCurrentPageWithStatus("Error: Failed to update profile picture.", HttpContext);
+                return;
+            }
         }
 
         if (Input.PhoneNumber != phoneNumber)
@@ -140,5 +175,7 @@
         [Display(Name = "Last Name")]
         [StringLength(50, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 3)]
         public string? LastName { get; set; }
+
+        public IFormFile? ProfilePicture { get; set; }
     }
 }

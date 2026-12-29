@@ -48,6 +48,10 @@ namespace BlazorWebAppWithAuth
 
             builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
+            builder.Services.AddControllers();
+            builder.Services.AddHttpClient();
+            builder.Services.AddOutputCache();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -68,6 +72,8 @@ namespace BlazorWebAppWithAuth
 
             app.UseAntiforgery();
 
+            app.UseOutputCache();
+
             app.MapStaticAssets();
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode()
@@ -76,6 +82,8 @@ namespace BlazorWebAppWithAuth
 
             // Add additional endpoints required by the Identity /Account Razor components.
             app.MapAdditionalIdentityEndpoints();
+
+            app.MapControllers();
 
             app.Run();
         }
