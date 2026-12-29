@@ -23,6 +23,16 @@
                     <label for="username" class="form-label">Username</label>
                 </div>
                 <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.FirstName" id="Input.FirstName" class="form-control" placeholder="Enter your first name" />
+                    <label for="Input.FirstName" class="form-label">First Name</label>
+                    <ValidationMessage For="() => Input.FirstName" class="text-danger" />
+                </div>
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.LastName" id="Input.LastName" class="form-control" placeholder="Enter your last name" />
+                    <label for="Input.LastName" class="form-label">Last name</label>
+                    <ValidationMessage For="() => Input.LastName" class="text-danger" />
+                </div>
+                <div class="form-floating mb-3">
                     <InputText @bind-Value="Input.PhoneNumber" id="Input.PhoneNumber" class="form-control" placeholder="Enter your phone number" />
                     <label for="Input.PhoneNumber" class="form-label">Phone number</label>
                     <ValidationMessage For="() => Input.PhoneNumber" class="text-danger" />
@@ -36,6 +46,9 @@
     private ApplicationUser? user;
     private string? username;
     private string? phoneNumber;
+    private string? firstName;
+    private string? lastName;
+
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
@@ -56,8 +69,12 @@
 
         username = await UserManager.GetUserNameAsync(user);
         phoneNumber = await UserManager.GetPhoneNumberAsync(user);
+        firstName = user.FirstName;
+        lastName = user.LastName;
 
         Input.PhoneNumber ??= phoneNumber;
+        Input.LastName ??= lastName;
+        Input.FirstName ??= firstName;
     }
 
     private async Task OnValidSubmitAsync()
@@ -78,6 +95,32 @@
             }
         }
 
+        if (Input.FirstName != firstName)
+        {
+            user.FirstName = Input.FirstName;
+            var setFirstNameUpdateResult = await UserManager.UpdateAsync(user);
+
+            if (!setFirstNameUpdateResult.Succeeded)
+            {
+                RedirectManager.RedirectToCurrentPageWithStatus("Error: Failed to set first name.", HttpContext);
+                return;
+
+            }
+        }
+
+        if (Input.LastName != lastName)
+        {
+            user.LastName = Input.LastName;
+            var setLastNameUpdateResult = await UserManager.UpdateAsync(user);
+
+            if (!setLastNameUpdateResult.Succeeded)
+            {
+                RedirectManager.RedirectToCurrentPageWithStatus("Error: Failed to set last name.", HttpContext);
+                return;
+
+            }
+        }
+
         await SignInManager.RefreshSignInAsync(user);
         RedirectManager.RedirectToCurrentPageWithStatus("Your profile has been updated", HttpContext);
     }
@@ -87,5 +130,15 @@
         [Phone]
         [Display(Name = "Phone number")]
         public string? PhoneNumber { get; set; }
+
+        [Required]
+        [Display(Name = "First Name")]
+        [StringLength(50, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 3)]
+        public string? FirstName { get; set; }
+
+        [Required]
+        [Display(Name = "Last Name")]
+        [StringLength(50, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 3)]
+        public string? LastName { get; set; }
     }
 }
