@@ -23,6 +23,9 @@ services:
       PGUSER: postgres
       POSTGRES_PASSWORD: Test@123!
       POSTGRES_DB: TaskerTest
+    ports:
+      - 4000:5432
+      - 5000:5433
   adminer:
     image: adminer
     restart: always
