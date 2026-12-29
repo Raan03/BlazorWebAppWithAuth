@@ -1,0 +1,37 @@
+{
+    "$schema": "http://json.schemastore.org/template",
+    "author": "R.A.",
+    "classifications": [
+      "Web",
+      "Blazor",
+      "WebAssembly"
+    ],
+    "identity": "RA..BlazorWebAppIdentityLayout",
+    "name": "Blazor Web App With Layout And Identity",
+    "shortName": "BlazorWebAppIdentityLayout",
+    "sourceName": "BlazorWebAppWithAuth",
+    "tags": {
+      "language": "C#",
+      "type": "project"
+    },
+    "preferNameDirectory": true,
+    "primaryOutputs": [
+      { "path": "BlazorWebAppWithAuth/BlazorWebAppWithAuth/BlazorWebAppWithAuth.csproj" },
+      { "path": "BlazorWebAppWithAuth/BlazorWebAppWithAuth.Client/BlazorWebAppWithAuth.Client.csproj" }
+    ],
+    "sources": [
+      {
+        "exclude": [
+          ".git/**",
+          ".github/**",
+          ".gitignore",
+          ".gitattributes",
+          ".template.config/**",
+          ".vs/**",
+          "**/bin/**",
+          "**/obj/**",
+          "README.md"
+        ]
+      }
+    ]
+  }
