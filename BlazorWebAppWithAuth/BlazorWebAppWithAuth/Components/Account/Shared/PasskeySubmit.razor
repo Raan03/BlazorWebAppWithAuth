@@ -1,15 +1,14 @@
 ﻿@using Microsoft.AspNetCore.Antiforgery
 @inject IServiceProvider Services
-
-<button type="submit" name="__passkeySubmit" @attributes="AdditionalAttributes">@ChildContent</button>
-<passkey-submit
-    operation="@Operation"
-    name="@Name"
-    email-name="@EmailName"
-    request-token-name="@tokens?.HeaderName"
-    request-token-value="@tokens?.RequestToken">
-</passkey-submit>
-
+<div class="container-xxl my-3">
+    <button type="submit" name="__passkeySubmit" @attributes="AdditionalAttributes">@ChildContent</button>
+    <passkey-submit operation="@Operation"
+                    name="@Name"
+                    email-name="@EmailName"
+                    request-token-name="@tokens?.HeaderName"
+                    request-token-value="@tokens?.RequestToken">
+    </passkey-submit>
+</div>
 @code {
     private AntiforgeryTokenSet? tokens;
 
